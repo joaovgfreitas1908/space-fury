@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Space Fury</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/mobile.css">
+    <link rel="stylesheet" href="css/fases.css">
+    <link rel="stylesheet" href="css/powerups.css">
+
+    <script src="js/teclado.js" defer></script>
+    <script src="js/fundo.js" defer></script>
+    <script src="js/nave.js" defer></script>
+    <script src="js/tiro.js" defer></script>
+    <script src="js/fases.js" defer></script>
+    <script src="js/inimigos.js" defer></script>
+    <script src="js/asteroides.js" defer></script>
+    <script src="js/colisoes.js" defer></script>
+    <script src="js/melhorias.js" defer></script>
+    <script src="js/powerups.js" defer></script>
+    <script src="js/mobile.js" defer></script>
+    <script src="js/game.js" defer></script>
+    <script src="js/menu.js" defer></script>
+</head>
+
+<body>
+
+    <main>
+
+        <section id="menu-inicial" class="menu">
+
+            <span class="subtitulo">ARCADE SPACE SHOOTER</span>
+
+            <h1>SPACE <span>FURY</span></h1>
+
+            <p class="descricao">
+                Sobreviva. Destrua. Domine o espaço.
+            </p>
+
+            <form id="form-jogador">
+
+                <label for="nome-jogador">Nome do jogador</label>
+
+                <input
+                    type="text"
+                    id="nome-jogador"
+                    placeholder="Digite seu nome"
+                    maxlength="20"
+                    required
+                >
+
+                <button type="submit" class="btn-play">
+                    ▶ PLAY
+                </button>
+
+            </form>
+
+            <div class="controles">
+
+                <h2>CONTROLES</h2>
+
+                <div class="controles-desktop">
+                    <p>WASD ou Setas — Movimentação</p>
+                    <p>ESPAÇO — Disparar</p>
+                    <p>ESC — Pausar</p>
+                </div>
+
+                <div class="controles-mobile">
+                    <p>Arraste o dedo — Movimentação</p>
+                    <p>ATIRAR — Disparar</p>
+                    <p>PAUSE — Pausar</p>
+                </div>
+
+            </div>
+
+            <footer>SPACE FURY © 2026</footer>
+
+        </section>
+
+        <section id="tela-jogo" hidden>
+
+            <div class="hud">
+
+                <span id="vidas-jogador">VIDAS: ♥ ♥ ♥</span>
+
+                <span id="pontuacao">PONTOS: 0</span>
+
+                <span id="cronometro">TEMPO: 00:00</span>
+
+                <div id="indicador-fase">
+
+                    <span id="numero-fase">FASE: 01/10</span>
+
+                    <span id="nome-ciclo">
+                        CICLO I — INICIAÇÃO
+                    </span>
+
+                    <span id="meta-fase">INIMIGOS: 0/5</span>
+
+                    <progress id="progresso-fase"
+                        value="0"
+                        max="5"
+                        aria-label="Progresso da fase">
+                    </progress>
+
+                </div>
+
+                <span id="bonus-ativos" hidden></span>
+
+            </div>
+
+            <canvas id="canvas" width="1280" height="720"></canvas>
+
+            <button id="btn-pausar">Ⅱ PAUSE</button>
+
+            <button id="btn-atirar" aria-label="Atirar">
+                <span>⊕</span>
+                ATIRAR
+            </button>
+
+            <div id="menu-pausa" hidden>
+
+                <div class="painel-pausa">
+
+                    <h2 id="titulo-pausa">PAUSADO</h2>
+
+                    <p>SPACE FURY</p>
+
+                    <p id="resultado-partida" hidden></p>
+
+                    <div id="painel-melhorias" hidden>
+
+                        <p id="ciclo-melhoria"></p>
+
+                        <p id="progresso-melhorias-texto"></p>
+
+                        <progress id="progresso-melhorias"
+                            value="0"
+                            max="3"
+                            aria-label="Melhorias confirmadas no ciclo">
+                        </progress>
+
+                        <h3>ESCOLHA SUA MELHORIA</h3>
+
+                        <div id="opcoes-melhorias"></div>
+
+                        <p id="status-melhoria"></p>
+
+                        <p id="info-ciclo"></p>
+
+                    </div>
+
+                    <button id="btn-continuar">
+                        ▶ CONTINUAR
+                    </button>
+
+                    <button id="btn-reiniciar">
+                        ↻ REINICIAR
+                    </button>
+
+                    <button id="btn-voltar">
+                        VOLTAR AO MENU
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

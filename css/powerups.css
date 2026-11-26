@@ -1,0 +1,17 @@
+#bonus-ativos {
+    color: #facc15;
+    font-size: 15px;
+    font-weight: bold;
+    text-align: left;
+    text-shadow: 0 0 10px #facc1566;
+    flex-basis: 100%;
+    max-width: 100%;
+}
+
+@media (max-width: 850px) {
+
+    #bonus-ativos {
+        font-size: 12px;
+        flex-basis: auto;
+    }
+}

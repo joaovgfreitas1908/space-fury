@@ -1,0 +1,344 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    font-family: 'Courier New', monospace;
+    color: #ffffff;
+
+    background-color: #030510;
+    background-image:
+        radial-gradient(1px 1px at 20px 30px, white, transparent),
+        radial-gradient(1px 1px at 90px 80px, #8bbcff, transparent),
+        radial-gradient(2px 2px at 150px 140px, white, transparent);
+
+    background-size: 200px 200px;
+}
+
+main {
+    width: 100%;
+    text-align: center;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.menu {
+    width: 100%;
+    max-width: 600px;
+    margin: auto;
+    padding: 30px 15px;
+}
+
+.subtitulo {
+    font-size: 13px;
+    letter-spacing: 5px;
+    color: #8996b8;
+}
+
+h1 {
+    font-size: clamp(40px, 10vw, 80px);
+    margin: 20px 0;
+    color: #00e5ff;
+    text-shadow: 0 0 25px #00bfff;
+}
+
+h1 span {
+    color: #c084fc;
+    text-shadow: 0 0 25px #9333ea;
+}
+
+.descricao {
+    color: #b4bdd3;
+    font-size: 15px;
+    margin-bottom: 40px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    max-width: 340px;
+    margin: auto;
+}
+
+label {
+    color: #b4bdd3;
+    font-size: 14px;
+    text-transform: uppercase;
+}
+
+input {
+    width: 100%;
+    padding: 16px;
+    background: #0c1226;
+    border: 1px solid #334b73;
+    border-radius: 6px;
+    color: white;
+    font-family: inherit;
+    font-size: 16px;
+    text-align: center;
+    outline: none;
+}
+
+input:focus {
+    border-color: #00e5ff;
+    box-shadow: 0 0 12px #00e5ff55;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.btn-play {
+    padding: 17px;
+    border: none;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #00b8e6, #9333ea);
+    color: white;
+    font-size: 23px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    transition: 0.3s;
+}
+
+.btn-play:hover {
+    transform: scale(1.04);
+    box-shadow: 0 0 25px #9333ea88;
+}
+
+.controles {
+    margin-top: 40px;
+    color: #8996b8;
+    font-size: 20px;
+    line-height: 1.8;
+}
+
+.controles h2 {
+    color: #00e5ff;
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+footer {
+    margin-top: 40px;
+    color: #68738e;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+#tela-jogo {
+    position: fixed;
+    inset: 8px;
+}
+
+.hud {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    right: 160px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    font-size: 20px;
+    font-weight: bold;
+    pointer-events: none;
+}
+
+#vidas-jogador {
+    color: #ff496c;
+    text-shadow: 0 0 10px #ff496c;
+}
+
+#pontuacao {
+    color: #00e5ff;
+    text-shadow: 0 0 10px #00e5ff;
+}
+
+#cronometro {
+    color: #ffffff;
+    text-shadow: 0 0 10px #ffffff66;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #050817;
+    border: 1px solid #00e5ff;
+    box-shadow: 0 0 20px #00e5ff33;
+    touch-action: none;
+}
+
+#btn-pausar {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    z-index: 10;
+    padding: 12px 20px;
+    background: #0c1226;
+    border: 1px solid #00e5ff;
+    color: #00e5ff;
+    border-radius: 5px;
+    font-weight: bold;
+    font-size: 16px;
+    transition: 0.3s;
+}
+
+#btn-pausar:hover {
+    background: #00e5ff;
+    color: #030510;
+}
+
+#menu-pausa {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.painel-pausa {
+    width: 90%;
+    max-width: 380px;
+    padding: 35px;
+    background: #0c1226;
+    border: 1px solid #9333ea;
+    border-radius: 12px;
+    box-shadow: 0 0 30px #9333ea66;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.painel-pausa h2 {
+    color: #00e5ff;
+    font-size: 36px;
+    text-shadow: 0 0 15px #00bfff;
+}
+
+.painel-pausa p {
+    color: #8996b8;
+    letter-spacing: 4px;
+    margin-bottom: 15px;
+}
+
+#resultado-partida {
+    color: #ffffff;
+    font-size: 18px;
+    line-height: 1.8;
+    letter-spacing: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.painel-pausa button {
+    width: 100%;
+    padding: 16px;
+    border: 1px solid #334b73;
+    border-radius: 6px;
+    background: #151d36;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.painel-pausa button:hover {
+    transform: scale(1.03);
+    border-color: #00e5ff;
+}
+
+#btn-continuar {
+    background: linear-gradient(90deg, #00b8e6, #9333ea);
+    border: none;
+}
+
+#btn-voltar {
+    color: #ff496c;
+}
+
+#btn-voltar:hover {
+    background: #ff496c;
+    color: white;
+    border-color: #ff496c;
+}
+
+@media (max-width: 850px) {
+
+    .hud {
+        top: 15px;
+        left: 12px;
+        right: 150px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 600px) {
+
+    body {
+        padding: 10px;
+    }
+
+    .subtitulo {
+        letter-spacing: 2px;
+    }
+
+    .descricao {
+        font-size: 12px;
+    }
+
+    .controles {
+        font-size: 16px;
+    }
+
+    #tela-jogo {
+        inset: 5px;
+    }
+
+    .hud {
+        top: 15px;
+        left: 12px;
+        right: 115px;
+        font-size: 14px;
+    }
+
+    #btn-pausar {
+        top: 10px;
+        right: 10px;
+        font-size: 13px;
+        padding: 10px 15px;
+    }
+
+    .painel-pausa {
+        padding: 25px;
+    }
+
+    .painel-pausa h2 {
+        font-size: 30px;
+    }
+
+    .painel-pausa button {
+        font-size: 14px;
+    }
+
+    #resultado-partida {
+        font-size: 16px;
+    }
+}
