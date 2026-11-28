@@ -14,7 +14,7 @@ const fases = [
     {
         meta: 8,
         inimigos: 2,
-        vida: 1,
+        vida: 1.5,
         asteroides: 1,
         velocidadeInimigo: 95,
         velocidadeAsteroide: 105,
@@ -26,7 +26,7 @@ const fases = [
     {
         meta: 10,
         inimigos: 2,
-        vida: 2,
+        vida: 2.5,
         asteroides: 2,
         velocidadeInimigo: 100,
         velocidadeAsteroide: 120,
@@ -38,7 +38,7 @@ const fases = [
     {
         meta: 12,
         inimigos: 3,
-        vida: 2,
+        vida: 3,
         asteroides: 2,
         velocidadeInimigo: 110,
         velocidadeAsteroide: 140,
@@ -50,7 +50,7 @@ const fases = [
     {
         meta: 15,
         inimigos: 4,
-        vida: 3,
+        vida: 3.5,
         asteroides: 3,
         velocidadeInimigo: 115,
         velocidadeAsteroide: 155,
@@ -62,7 +62,7 @@ const fases = [
     {
         meta: 18,
         inimigos: 4,
-        vida: 3,
+        vida: 3.5,
         asteroides: 3,
         velocidadeInimigo: 125,
         velocidadeAsteroide: 170,
@@ -86,7 +86,7 @@ const fases = [
     {
         meta: 25,
         inimigos: 5,
-        vida: 4,
+        vida: 4.5,
         asteroides: 4,
         velocidadeInimigo: 140,
         velocidadeAsteroide: 190,
@@ -98,7 +98,7 @@ const fases = [
     {
         meta: 30,
         inimigos: 6,
-        vida: 4,
+        vida: 5,
         asteroides: 5,
         velocidadeInimigo: 150,
         velocidadeAsteroide: 205,
@@ -108,16 +108,17 @@ const fases = [
         intervaloAsteroide: 1.0
     },
     {
-        meta: 35,
-        inimigos: 7,
+        meta: 11,
+        inimigos: 4,
         vida: 5,
-        asteroides: 6,
+        vidaTitan: 100,
+        asteroides: 2,
         velocidadeInimigo: 160,
-        velocidadeAsteroide: 220,
-        intervaloInimigo: 0.9,
+        velocidadeAsteroide: 205,
+        intervaloInimigo: 1.0,
         intervaloTiro: 1.5,
         velocidadeTiro: 400,
-        intervaloAsteroide: 0.9
+        intervaloAsteroide: 1.4
     }
 ];
 
@@ -156,17 +157,21 @@ function configuracaoFase() {
 }
 
 function obterCicloAtual() {
+
     return ciclos.find(function(ciclo) {
+
         return faseAtual >= ciclo.inicio &&
                faseAtual <= ciclo.fim;
     });
 }
 
 function formatarFase(numero) {
+
     return String(numero).padStart(2, "0");
 }
 
 function eliminadosNaFase() {
+
     return inimigosDestruidos - eliminadosInicioFase;
 }
 
@@ -189,17 +194,71 @@ function atualizarIndicadorFase() {
     indicadorCiclo.textContent = ciclo.nome;
     indicadorCiclo.style.color = ciclo.cor;
 
-    document.getElementById("meta-fase").textContent =
-        "INIMIGOS: " + eliminados + "/" + config.meta;
+    const meta =
+        document.getElementById("meta-fase");
 
     const progresso =
         document.getElementById("progresso-fase");
+
+    if (faseAtual === 10) {
+
+        if (eliminados < config.meta - 1) {
+
+            meta.textContent =
+                "INIMIGOS: " +
+                eliminados + "/" + (config.meta - 1);
+
+            progresso.max = config.meta - 1;
+            progresso.value = eliminados;
+
+            return;
+        }
+
+        const titan = inimigos.find(function(inimigo) {
+
+            return inimigo.ehBoss;
+        });
+
+        progresso.max = config.vidaTitan;
+
+        if (titan) {
+
+            const porcentagem = Math.ceil(
+                titan.vidas / titan.vidasMaximas * 100
+            );
+
+            meta.textContent =
+                "TITÃ: " + porcentagem + "%";
+
+            progresso.value = titan.vidas;
+
+        } else if (eliminados >= config.meta) {
+
+            meta.textContent =
+                "TITÃ DESTRUÍDO";
+
+            progresso.value = 0;
+
+        } else {
+
+            meta.textContent =
+                "TITÃ SE APROXIMA";
+
+            progresso.value = config.vidaTitan;
+        }
+
+        return;
+    }
+
+    meta.textContent =
+        "INIMIGOS: " + eliminados + "/" + config.meta;
 
     progresso.max = config.meta;
     progresso.value = eliminados;
 }
 
 function faseFoiConcluida() {
+
     return eliminadosNaFase() >= configuracaoFase().meta;
 }
 
@@ -219,6 +278,7 @@ function avancarFase() {
 function reiniciarFases() {
 
     faseAtual = 1;
+
     eliminadosInicioFase = 0;
 
     atualizarIndicadorFase();

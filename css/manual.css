@@ -1,0 +1,394 @@
+.btn-manual {
+    display: block;
+    width: 100%;
+    max-width: 340px;
+    margin: 12px auto 0;
+    padding: 14px;
+    background: #0c1226;
+    border: 1px solid #00e5ff;
+    border-radius: 6px;
+    color: #00e5ff;
+    font-size: 15px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.btn-manual:hover {
+    background: #00e5ff;
+    color: #030510;
+    box-shadow: 0 0 20px #00e5ff55;
+}
+
+.pagina-manual {
+    display: block;
+    padding: 30px 20px;
+}
+
+.manual {
+    width: 100%;
+    max-width: 1100px;
+    margin: auto;
+}
+
+.manual-cabecalho {
+    padding: 20px 0 30px;
+}
+
+.manual-cabecalho h1 {
+    font-size: clamp(28px, 6vw, 52px);
+    margin: 18px 0;
+}
+
+.manual-cabecalho p {
+    color: #8996b8;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.btn-retorno {
+    display: inline-block;
+    margin-top: 25px;
+    padding: 14px 24px;
+    background: #0c1226;
+    border: 1px solid #00e5ff;
+    border-radius: 6px;
+    color: #00e5ff;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.btn-retorno:hover {
+    background: #00e5ff;
+    color: #030510;
+    box-shadow: 0 0 20px #00e5ff55;
+}
+
+.btn-retorno:focus-visible,
+.btn-manual:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 4px;
+}
+
+.manual-missao {
+    margin-bottom: 30px;
+    padding: 24px;
+    background: #0c1226;
+    border: 1px solid #334b73;
+    border-radius: 12px;
+}
+
+.manual-missao h2 {
+    color: #00e5ff;
+    font-size: 21px;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.manual-missao p {
+    max-width: 750px;
+    margin: auto;
+    color: #b4bdd3;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.manual-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.manual-card {
+    padding: 26px;
+    background: linear-gradient(
+        145deg,
+        #10182e,
+        #0c1226
+    );
+    border: 1px solid #334b73;
+    border-radius: 12px;
+    text-align: left;
+    transition: 0.3s;
+}
+
+.manual-card:hover {
+    border-color: #00e5ff;
+    box-shadow: 0 0 20px #00e5ff22;
+}
+
+.manual-icone {
+    display: block;
+    font-size: 36px;
+    margin-bottom: 14px;
+}
+
+.manual-card h2 {
+    color: #00e5ff;
+    font-size: 22px;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.manual-descricao {
+    color: #8996b8;
+    font-size: 14px;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.manual-card ul {
+    padding-left: 18px;
+    color: #b4bdd3;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.manual-card li {
+    padding-left: 3px;
+    margin-bottom: 10px;
+}
+
+.manual-card li:last-child {
+    margin-bottom: 0;
+}
+
+.manual-card li::marker {
+    color: #00e5ff;
+}
+
+.manual-card strong {
+    color: #ffffff;
+}
+
+.manual-mobile {
+    display: none;
+}
+
+.card-titan {
+    border-color: #ff496c88;
+    background: linear-gradient(
+        145deg,
+        #251124,
+        #0c1226
+    );
+}
+
+.card-titan h2 {
+    color: #ff496c;
+}
+
+.card-titan li::marker {
+    color: #ff496c;
+}
+
+.card-titan:hover {
+    border-color: #ff496c;
+    box-shadow: 0 0 20px #ff496c33;
+}
+
+.manual-imagem {
+    width: 100%;
+    margin: 20px 0 0;
+    overflow: hidden;
+    background: #030510;
+    border: 1px solid #334b73;
+    border-radius: 8px;
+}
+
+.manual-imagem img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.manual-imagem figcaption {
+    padding: 10px;
+    color: #8996b8;
+    font-size: 12px;
+    text-align: center;
+}
+
+.manual-ciclos {
+    margin-top: 40px;
+}
+
+.manual-ciclos h2 {
+    color: #00e5ff;
+    font-size: 23px;
+    letter-spacing: 2px;
+    margin-bottom: 22px;
+}
+
+.ciclos-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.ciclo {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    min-height: 115px;
+    padding: 18px 10px;
+    background: #0c1226;
+    border: 1px solid currentColor;
+    border-radius: 8px;
+}
+
+.ciclo strong {
+    font-size: 14px;
+}
+
+.ciclo span {
+    color: #ffffff;
+    font-size: 14px;
+}
+
+.ciclo small {
+    color: #8996b8;
+    font-size: 12px;
+}
+
+.ciclo-1 {
+    color: #00e5ff;
+}
+
+.ciclo-2 {
+    color: #4ade80;
+}
+
+.ciclo-3 {
+    color: #c084fc;
+}
+
+.ciclo-final {
+    color: #ff496c;
+}
+
+.manual-final {
+    margin-top: 40px;
+    padding: 28px 15px;
+    background: #0c1226;
+    border: 1px solid #9333ea;
+    border-radius: 12px;
+    box-shadow: 0 0 25px #9333ea22;
+}
+
+.manual-final h2 {
+    color: #c084fc;
+    font-size: 23px;
+    margin-bottom: 12px;
+}
+
+.manual-final p {
+    color: #b4bdd3;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.pagina-manual footer {
+    margin-top: 30px;
+}
+
+@media (max-width: 850px) {
+
+    .ciclos-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+
+    .btn-manual {
+        font-size: 14px;
+    }
+
+    .pagina-manual {
+        padding: 15px;
+    }
+
+    .manual-cabecalho {
+        padding: 15px 0 25px;
+    }
+
+    .manual-cabecalho h1 {
+        font-size: 30px;
+    }
+
+    .manual-cabecalho p {
+        font-size: 13px;
+    }
+
+    .manual-missao {
+        padding: 18px;
+    }
+
+    .manual-missao p {
+        font-size: 14px;
+    }
+
+    .manual-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .manual-card {
+        padding: 20px;
+    }
+
+    .manual-card h2 {
+        font-size: 20px;
+    }
+
+    .manual-card ul {
+        font-size: 14px;
+    }
+
+    .manual-icone {
+        font-size: 30px;
+    }
+
+    .manual-desktop {
+        display: none;
+    }
+
+    .manual-mobile {
+        display: block;
+    }
+
+    .manual-ciclos h2 {
+        font-size: 19px;
+    }
+
+    .ciclo {
+        min-height: 105px;
+    }
+
+    .ciclo strong {
+        font-size: 12px;
+    }
+
+    .manual-final h2 {
+        font-size: 20px;
+    }
+
+    .btn-retorno {
+        font-size: 13px;
+        padding: 12px 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .btn-manual,
+    .btn-retorno,
+    .manual-card {
+        transition: none;
+    }
+}

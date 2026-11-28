@@ -56,6 +56,18 @@ h1 span {
     text-shadow: 0 0 25px #9333ea;
 }
 
+#menu-inicial h1 {
+    margin-bottom: 5px;
+}
+
+.autoria {
+    color: #8996b8;
+    font-size: 13px;
+    font-style: italic;
+    letter-spacing: 1px;
+    margin-bottom: 22px;
+}
+
 .descricao {
     color: #b4bdd3;
     font-size: 15px;
@@ -277,6 +289,91 @@ canvas {
     border-color: #ff496c;
 }
 
+#menu-pausa.vitoria {
+    background: radial-gradient(
+        ellipse at center,
+        rgba(85, 61, 5, 0.30),
+        rgba(0, 0, 0, 0.85)
+    );
+}
+
+#menu-pausa.vitoria .painel-pausa {
+    width: 94%;
+    max-width: 460px;
+    padding: 22px;
+    gap: 10px;
+
+    background: linear-gradient(
+        160deg,
+        #1c1927,
+        #0c1226
+    );
+
+    border-color: #facc15;
+    box-shadow: 0 0 35px #facc1555;
+}
+
+#trofeu-vitoria {
+    font-size: 76px;
+    line-height: 1.2;
+    filter: drop-shadow(0 0 15px #facc1588);
+    animation: celebrarVitoria 1.8s ease-in-out infinite;
+}
+
+@keyframes celebrarVitoria {
+
+    0%, 100% {
+        transform: translateY(0) scale(1);
+    }
+
+    50% {
+        transform: translateY(-5px) scale(1.04);
+    }
+}
+
+#menu-pausa.vitoria #titulo-pausa {
+    color: #facc15;
+    font-size: clamp(23px, 5vw, 32px);
+    line-height: 1.2;
+    text-shadow: 0 0 18px #facc1577;
+    margin: 0;
+}
+
+#menu-pausa.vitoria .painel-pausa > p {
+    margin-bottom: 0;
+}
+
+#menu-pausa.vitoria #resultado-partida {
+    color: #e2e8f0;
+    font-size: 16px;
+    line-height: 1.6;
+    letter-spacing: 0;
+    padding: 12px 8px;
+
+    background: #080d1c;
+    border: 1px solid #facc1533;
+    border-radius: 8px;
+}
+
+#menu-pausa.vitoria #btn-reiniciar {
+    background: linear-gradient(
+        90deg,
+        #ca8a04,
+        #facc15
+    );
+
+    border-color: #facc15;
+    color: #171103;
+}
+
+#menu-pausa.vitoria #btn-reiniciar:hover {
+    box-shadow: 0 0 18px #facc1577;
+}
+
+#menu-pausa.vitoria .painel-pausa button {
+    padding: 12px;
+}
+
 @media (max-width: 850px) {
 
     .hud {
@@ -298,6 +395,11 @@ canvas {
 
     .subtitulo {
         letter-spacing: 2px;
+    }
+
+    .autoria {
+        font-size: 11px;
+        margin-bottom: 18px;
     }
 
     .descricao {
@@ -340,5 +442,56 @@ canvas {
 
     #resultado-partida {
         font-size: 16px;
+    }
+
+    #menu-pausa.vitoria .painel-pausa {
+        padding: 16px;
+        gap: 8px;
+    }
+
+    #trofeu-vitoria {
+        font-size: 60px;
+    }
+
+    #menu-pausa.vitoria #titulo-pausa {
+        font-size: 25px;
+    }
+
+    #menu-pausa.vitoria #resultado-partida {
+        font-size: 14px;
+        padding: 10px 5px;
+    }
+}
+
+@media (max-height: 650px) {
+
+    #menu-pausa.vitoria .painel-pausa {
+        padding: 12px;
+        gap: 6px;
+    }
+
+    #trofeu-vitoria {
+        font-size: 48px;
+    }
+
+    #menu-pausa.vitoria #titulo-pausa {
+        font-size: 23px;
+    }
+
+    #menu-pausa.vitoria #resultado-partida {
+        font-size: 14px;
+        line-height: 1.4;
+        padding: 8px;
+    }
+
+    #menu-pausa.vitoria .painel-pausa button {
+        padding: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    #trofeu-vitoria {
+        animation: none;
     }
 }

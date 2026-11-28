@@ -8,7 +8,11 @@ let disparoMobile = false;
 let ultimoXMobile = 0;
 let ultimoYMobile = 0;
 
+let alvoXMobile = 0;
+let alvoYMobile = 0;
+
 function obterPosicaoToque(evento) {
+
     const rect = canvasMobile.getBoundingClientRect();
 
     return {
@@ -40,6 +44,9 @@ canvasMobile.addEventListener("pointerdown", function(evento) {
     ultimoXMobile = posicao.x;
     ultimoYMobile = posicao.y;
 
+    alvoXMobile = nave.x;
+    alvoYMobile = nave.y;
+
     canvasMobile.setPointerCapture(evento.pointerId);
 });
 
@@ -51,26 +58,68 @@ canvasMobile.addEventListener("pointermove", function(evento) {
 
     const posicao = obterPosicaoToque(evento);
 
-    const fatorMotor = nave.velocidade / 300;
-
-    nave.x += (posicao.x - ultimoXMobile) * fatorMotor;
-    nave.y += (posicao.y - ultimoYMobile) * fatorMotor;
+    alvoXMobile += posicao.x - ultimoXMobile;
+    alvoYMobile += posicao.y - ultimoYMobile;
 
     ultimoXMobile = posicao.x;
     ultimoYMobile = posicao.y;
 
-    nave.x = Math.max(0, Math.min(
-        nave.x, canvas.width - nave.largura
+    alvoXMobile = Math.max(0, Math.min(
+        alvoXMobile,
+        canvas.width - nave.largura
     ));
 
-    nave.y = Math.max(0, Math.min(
-        nave.y, canvas.height - nave.altura
+    alvoYMobile = Math.max(0, Math.min(
+        alvoYMobile,
+        canvas.height - nave.altura
     ));
 });
 
+function atualizarMovimentoMobile(delta) {
+
+    if (dedoMovimento === null) return;
+
+    const distanciaX =
+        alvoXMobile - nave.x;
+
+    const distanciaY =
+        alvoYMobile - nave.y;
+
+    const distancia =
+        Math.hypot(distanciaX, distanciaY);
+
+    if (distancia === 0) return;
+
+    const deslocamento = Math.min(
+        distancia,
+        nave.velocidade * delta
+    );
+
+    nave.x +=
+        distanciaX / distancia * deslocamento;
+
+    nave.y +=
+        distanciaY / distancia * deslocamento;
+
+    nave.x = Math.max(0, Math.min(
+        nave.x,
+        canvas.width - nave.largura
+    ));
+
+    nave.y = Math.max(0, Math.min(
+        nave.y,
+        canvas.height - nave.altura
+    ));
+}
+
 function finalizarMovimento(evento) {
+
     if (evento.pointerId === dedoMovimento) {
+
         dedoMovimento = null;
+
+        alvoXMobile = nave.x;
+        alvoYMobile = nave.y;
     }
 }
 
@@ -95,6 +144,7 @@ btnAtirar.addEventListener("pointerdown", function(evento) {
 });
 
 function finalizarDisparo(evento) {
+
     if (evento.pointerId !== dedoDisparo) return;
 
     dedoDisparo = null;
@@ -126,6 +176,9 @@ function limparControlesMobile() {
     dedoMovimento = null;
     dedoDisparo = null;
     disparoMobile = false;
+
+    alvoXMobile = 0;
+    alvoYMobile = 0;
 
     btnAtirar.classList.remove("pressionado");
 }

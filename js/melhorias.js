@@ -1,8 +1,16 @@
+const LIMITE_MELHORIAS_CICLO = 2;
+
 let melhoriaEscolhida = false;
 let melhoriaSelecionada = null;
 
 let cicloMelhorias = 0;
 let melhoriasUtilizadas = new Set();
+
+const niveisMelhorias = {
+    armamento: 0,
+    motor: 0,
+    cadencia: 0
+};
 
 function reiniciarMelhorias(nave) {
 
@@ -14,6 +22,10 @@ function reiniciarMelhorias(nave) {
 
     cicloMelhorias = 0;
     melhoriasUtilizadas.clear();
+
+    niveisMelhorias.armamento = 0;
+    niveisMelhorias.motor = 0;
+    niveisMelhorias.cadencia = 0;
 }
 
 function nivelMelhoria() {
@@ -38,32 +50,43 @@ function atualizarPainelCiclo() {
     document.getElementById(
         "progresso-melhorias-texto"
     ).textContent =
-        "Melhorias confirmadas: " +
-        melhoriasUtilizadas.size + "/3";
+        melhoriasUtilizadas.size +
+        "/" +
+        LIMITE_MELHORIAS_CICLO +
+        " melhorias confirmadas";
 
-    document.getElementById(
+    const progresso = document.getElementById(
         "progresso-melhorias"
-    ).value = melhoriasUtilizadas.size;
+    );
+
+    progresso.max = LIMITE_MELHORIAS_CICLO;
+
+    progresso.value = melhoriasUtilizadas.size;
 
     const info = document.getElementById("info-ciclo");
 
-    if (faseAtual <= 3) {
+    if (melhoriasUtilizadas.size >= LIMITE_MELHORIAS_CICLO) {
 
-        info.textContent =
-            "Cada melhoria pode ser escolhida uma vez por ciclo. " +
-            "As opções serão liberadas novamente ao concluir a fase 4.";
+        if (faseAtual <= 3) {
 
-    } else if (faseAtual <= 6) {
+            info.textContent =
+                "Novas melhorias após a fase 4.";
 
-        info.textContent =
-            "Cada melhoria pode ser escolhida uma vez por ciclo. " +
-            "As opções serão liberadas novamente ao concluir a fase 7.";
+        } else if (faseAtual <= 6) {
+
+            info.textContent =
+                "Novas melhorias após a fase 7.";
+
+        } else {
+
+            info.textContent =
+                "Prepare-se para o confronto final!";
+        }
 
     } else {
 
         info.textContent =
-            "Último ciclo de melhorias. " +
-            "Prepare sua nave para o confronto final!";
+            "Escolha duas melhorias diferentes por ciclo.";
     }
 }
 
@@ -78,6 +101,8 @@ function mostrarMelhorias() {
     melhoriaSelecionada = null;
 
     painel.hidden = false;
+
+    lista.hidden = false;
 
     lista.replaceChildren();
 
@@ -96,9 +121,23 @@ function mostrarMelhorias() {
 
     atualizarPainelCiclo();
 
+    if (melhoriasUtilizadas.size >= LIMITE_MELHORIAS_CICLO) {
+
+        lista.hidden = true;
+
+        melhoriaEscolhida = true;
+
+        continuar.disabled = false;
+
+        mensagem.textContent =
+            "CICLO CONCLUÍDO!";
+
+        return;
+    }
+
     const percentual = nivel * 5;
 
-    const aumentoDano = nivel * 0.25;
+    const aumentoDano = 0.5;
 
     const opcoes = [
         {
@@ -110,12 +149,12 @@ function mostrarMelhorias() {
 
             classe: "armamento",
 
-            disponivel: nave.dano < 3,
+            disponivel: nave.dano < 2.5,
 
             aplicar: function() {
 
                 nave.dano = Math.min(
-                    3,
+                    2.5,
                     nave.dano + aumentoDano
                 );
             }
@@ -146,7 +185,7 @@ function mostrarMelhorias() {
 
             descricao: "+" +
                 percentual +
-                "% na frequência dos tiros",
+                "% de frequência",
 
             classe: "cadencia",
 
@@ -184,12 +223,37 @@ function mostrarMelhorias() {
 
         titulo.textContent = opcao.titulo;
 
+        const indicador = document.createElement("div");
+
+        indicador.className = "nivel-melhoria";
+
+        indicador.setAttribute(
+            "aria-label",
+            "Nível " + niveisMelhorias[opcao.classe] + " de 3"
+        );
+
+        for (let i = 0; i < 3; i++) {
+
+            const ponto = document.createElement("span");
+
+            ponto.className = "ponto-nivel";
+
+            if (i < niveisMelhorias[opcao.classe]) {
+
+                ponto.classList.add("ativo");
+            }
+
+            indicador.appendChild(ponto);
+        }
+
         const descricao = document.createElement("span");
+
+        descricao.className = "descricao-melhoria";
 
         if (jaUtilizada) {
 
             descricao.textContent =
-                "JÁ UTILIZADA NESTE CICLO";
+                "JÁ UTILIZADA";
 
         } else if (!opcao.disponivel) {
 
@@ -202,7 +266,7 @@ function mostrarMelhorias() {
                 opcao.descricao;
         }
 
-        botao.append(titulo, descricao);
+        botao.append(titulo, indicador, descricao);
 
         botao.addEventListener("click", function() {
 
@@ -227,8 +291,7 @@ function mostrarMelhorias() {
             botao.setAttribute("aria-pressed", "true");
 
             mensagem.textContent =
-                opcao.titulo +
-                " SELECIONADO. CONFIRME AO AVANÇAR.";
+                opcao.titulo + " SELECIONADO";
 
             continuar.disabled = false;
         });
@@ -251,7 +314,7 @@ function mostrarMelhorias() {
         continuar.disabled = false;
 
         mensagem.textContent =
-            "NENHUMA MELHORIA DISPONÍVEL NESTE CICLO!";
+            "NENHUMA MELHORIA DISPONÍVEL!";
     }
 }
 
@@ -262,6 +325,8 @@ function confirmarMelhoria() {
     if (melhoriaSelecionada !== null) {
 
         melhoriaSelecionada.aplicar();
+
+        niveisMelhorias[melhoriaSelecionada.classe]++;
 
         melhoriasUtilizadas.add(
             melhoriaSelecionada.classe

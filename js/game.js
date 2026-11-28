@@ -7,8 +7,8 @@ let jogoPausado = false;
 let faseEmTransicao = false;
 let animacao;
 let ultimoTempo = null;
-
 let tempoPartida = 0;
+let ultimoSegundoAlerta = null;
 
 const pontosPorInimigo = 100;
 
@@ -17,10 +17,11 @@ function formatarTempo(tempo) {
     const totalSegundos = Math.floor(tempo);
 
     const minutos = Math.floor(totalSegundos / 60);
+
     const segundos = totalSegundos % 60;
 
     return String(minutos).padStart(2, "0") + ":" +
-           String(segundos).padStart(2, "0");
+        String(segundos).padStart(2, "0");
 }
 
 function atualizarPlacar() {
@@ -34,7 +35,194 @@ function atualizarPlacar() {
         "TEMPO: " + formatarTempo(tempoPartida);
 }
 
+function atualizarMusicaPartida() {
+
+    if (faseAtual === 10 && tempoAlertaTitan !== null) {
+
+        audioJogo.musica("silencio");
+
+        const segundo = Math.ceil(tempoAlertaTitan);
+
+        if (
+            segundo > 0 &&
+            segundo !== ultimoSegundoAlerta
+        ) {
+
+            ultimoSegundoAlerta = segundo;
+
+            audioJogo.efeito("pulsoAlerta");
+        }
+
+    } else if (faseAtual === 10 && titanInvocado) {
+
+        ultimoSegundoAlerta = null;
+
+        audioJogo.musica("titan");
+
+    } else {
+
+        ultimoSegundoAlerta = null;
+
+        audioJogo.musica("partida");
+    }
+}
+
+function capturarEstadoBonusAudio() {
+
+    return [
+        nave.vidas,
+
+        typeof escudoRestante !== "undefined"
+            ? escudoRestante : 0,
+
+        typeof rapidoRestante !== "undefined"
+            ? rapidoRestante : 0,
+
+        typeof triploRestante !== "undefined"
+            ? triploRestante : 0
+    ];
+}
+
+function atualizarTirosComAudio(delta) {
+
+    const tirosAnteriores = new Set(tiros);
+
+    atualizarTiros(
+        nave,
+        delta,
+        teclas[" "] || disparoMobile
+    );
+
+    const novoDisparo = tiros.some(
+        tiro => !tirosAnteriores.has(tiro)
+    );
+
+    if (novoDisparo) {
+
+        audioJogo.efeito("tiro");
+    }
+}
+
+function atualizarInimigosComAudio(delta) {
+
+    const tirosAnteriores = new Set(tirosInimigos);
+
+    atualizarInimigos(canvas, nave, delta);
+
+    const novoDisparo = tirosInimigos.some(
+        tiro => !tirosAnteriores.has(tiro)
+    );
+
+    if (novoDisparo) {
+
+        audioJogo.efeito("tiroInimigo");
+    }
+}
+
+function atualizarBonusComAudio(delta) {
+
+    const estadoAnterior =
+        capturarEstadoBonusAudio();
+
+    atualizarBonus(canvas, nave, delta);
+
+    const estadoAtual =
+        capturarEstadoBonusAudio();
+
+    const coletouBonus = estadoAtual.some(
+        (valor, indice) => valor > estadoAnterior[indice]
+    );
+
+    if (coletouBonus) {
+
+        audioJogo.efeito("bonus");
+    }
+}
+
+function atualizarColisoesComAudio(delta) {
+
+    if (
+        !jogoAtivo ||
+        jogoPausado ||
+        acabamentoJogo.contagemAtiva()
+    ) return;
+
+    const vidasAnteriores = nave.vidas;
+
+    const eliminacoesAnteriores = inimigosDestruidos;
+
+    const explosoesAnteriores = new Set(explosoes);
+
+    const rochasAnteriores =
+        typeof asteroides !== "undefined" &&
+        Array.isArray(asteroides)
+            ? asteroides.slice()
+            : null;
+
+    atualizarColisoes(nave, delta);
+
+    const novaExplosao = explosoes.some(
+        explosao => !explosoesAnteriores.has(explosao)
+    );
+
+    const eliminouInimigo =
+        inimigosDestruidos > eliminacoesAnteriores;
+
+    const perdeuVida =
+        nave.vidas < vidasAnteriores;
+
+    const destruiuRocha =
+        rochasAnteriores !== null &&
+        Array.isArray(asteroides) &&
+        rochasAnteriores.some(
+            rocha => !asteroides.includes(rocha)
+        );
+
+    const derrotouTitan =
+        faseAtual === 10 &&
+        titanInvocado &&
+        eliminouInimigo &&
+        faseFoiConcluida();
+
+    if (derrotouTitan) {
+
+        audioJogo.efeito("titanDestruido");
+
+    } else if (eliminouInimigo) {
+
+        audioJogo.efeito("explosaoNave");
+    }
+
+    if (destruiuRocha) {
+
+        audioJogo.efeito("explosaoRocha");
+    }
+
+    if (perdeuVida) {
+
+        audioJogo.efeito("dano");
+    }
+
+    if (
+        novaExplosao &&
+        !eliminouInimigo &&
+        !destruiuRocha &&
+        !perdeuVida
+    ) {
+
+        audioJogo.efeito("explosao");
+    }
+}
+
 function limiteProporcional(limite, campo) {
+
+    if (window.innerWidth <= 600) {
+
+        return Math.max(
+            1,
+            Math.ceil(limite * 0.65)
+        );
+    }
 
     const fator = Math.max(
         0.5,
@@ -55,12 +243,18 @@ function ajustarCanvas() {
     if (window.innerWidth <= 600) {
 
         canvas.width = 540;
-        canvas.height = Math.round(540 / proporcao);
+
+        canvas.height = Math.round(
+            540 / proporcao
+        );
 
     } else {
 
         canvas.height = 720;
-        canvas.width = Math.round(720 * proporcao);
+
+        canvas.width = Math.round(
+            720 * proporcao
+        );
     }
 }
 
@@ -68,19 +262,90 @@ function prepararMenuPausa() {
 
     ocultarMelhorias();
 
-    document.getElementById("titulo-pausa").textContent =
-        "PAUSADO";
+    acabamentoJogo.ocultarRecorde();
 
-    document.getElementById("resultado-partida").hidden = true;
+    document.getElementById(
+        "trofeu-vitoria"
+    ).hidden = true;
 
-    document.getElementById("btn-continuar").textContent =
-        "▶ CONTINUAR";
+    document.getElementById(
+        "menu-pausa"
+    ).classList.remove("vitoria");
 
-    document.getElementById("btn-continuar").hidden = false;
+    document.getElementById(
+        "titulo-pausa"
+    ).textContent = "PAUSADO";
 
-    document.getElementById("btn-pausar").hidden = false;
+    document.getElementById(
+        "resultado-partida"
+    ).hidden = true;
 
-    document.getElementById("menu-pausa").hidden = true;
+    document.getElementById(
+        "btn-continuar"
+    ).textContent = "▶ CONTINUAR";
+
+    document.getElementById(
+        "btn-continuar"
+    ).hidden = false;
+
+    document.getElementById(
+        "btn-config-pausa"
+    ).hidden = false;
+
+    document.getElementById(
+        "btn-pausar"
+    ).hidden = false;
+
+    document.getElementById(
+        "menu-pausa"
+    ).hidden = true;
+}
+
+function iniciarCombateComContagem() {
+
+    cancelAnimationFrame(animacao);
+
+    jogoPausado = true;
+
+    ultimoTempo = null;
+
+    limparTeclas();
+
+    limparControlesMobile();
+
+    document.getElementById(
+        "menu-pausa"
+    ).hidden = true;
+
+    audioJogo.musica("silencio");
+
+    audioJogo.pararEfeitos();
+
+    audioJogo.ativar();
+
+    desenharCena(0);
+
+    acabamentoJogo.iniciarContagem(() => {
+
+        if (!jogoAtivo || faseEmTransicao) return;
+
+        limparTeclas();
+
+        limparControlesMobile();
+
+        tempoInvulneravel = Math.max(
+            tempoInvulneravel,
+            0.75
+        );
+
+        jogoPausado = false;
+
+        ultimoTempo = null;
+
+        atualizarMusicaPartida();
+
+        animacao = requestAnimationFrame(loop);
+    });
 }
 
 function iniciarJogo() {
@@ -94,38 +359,59 @@ function iniciarJogo() {
     reiniciarMelhorias(nave);
 
     reiniciarTiros();
+
     reiniciarInimigos();
+
     reiniciarAsteroides();
+
     reiniciarColisoes();
+
     reiniciarFases();
+
     reiniciarBonus();
 
     prepararColisoesFase();
 
     tempoPartida = 0;
 
+    ultimoSegundoAlerta = null;
+
     atualizarVidas(nave);
+
     atualizarPlacar();
+
+    atualizarIndicadorFase();
 
     prepararMenuPausa();
 
     posicaoFundo = 0;
+
     ultimoTempo = null;
 
     jogoAtivo = true;
+
     jogoPausado = false;
+
     faseEmTransicao = false;
 
-    animacao = requestAnimationFrame(loop);
+    iniciarCombateComContagem();
 }
 
 function loop(tempo) {
 
-    if (!jogoAtivo || jogoPausado) return;
+    if (
+        !jogoAtivo ||
+        jogoPausado ||
+        acabamentoJogo.contagemAtiva()
+    ) return;
 
-    const delta = ultimoTempo === null
-        ? 0
-        : Math.min((tempo - ultimoTempo) / 1000, 0.05);
+    const delta =
+        ultimoTempo === null
+            ? 0
+            : Math.min(
+                (tempo - ultimoTempo) / 1000,
+                0.05
+            );
 
     ultimoTempo = tempo;
 
@@ -133,19 +419,19 @@ function loop(tempo) {
 
     nave.atualizar(canvas, delta);
 
-    atualizarTiros(
-        nave,
-        delta,
-        teclas[" "] || disparoMobile
-    );
+    atualizarMovimentoMobile(delta);
 
-    atualizarInimigos(canvas, nave, delta);
+    atualizarTirosComAudio(delta);
+
+    atualizarInimigosComAudio(delta);
+
+    atualizarMusicaPartida();
 
     atualizarAsteroides(canvas, delta);
 
-    atualizarBonus(canvas, nave, delta);
+    atualizarBonusComAudio(delta);
 
-    atualizarColisoes(nave, delta);
+    atualizarColisoesComAudio(delta);
 
     atualizarPlacar();
 
@@ -172,19 +458,40 @@ function loop(tempo) {
 
 function desenharCena(delta) {
 
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const configuracoes =
+        typeof configuracoesJogo !== "undefined"
+            ? configuracoesJogo
+            : null;
 
-    desenharFundo(ctx, canvas, delta);
+    const contexto =
+        configuracoes
+            ? configuracoes.contextoVisual(ctx)
+            : ctx;
 
-    desenharAsteroides(ctx);
+    contexto.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
 
-    desenharTiros(ctx);
+    desenharFundo(contexto, canvas, delta);
 
-    desenharInimigos(ctx);
+    desenharAsteroides(contexto);
 
-    desenharBonus(ctx);
+    desenharTiros(contexto);
 
-    desenharExplosoes(ctx);
+    desenharInimigos(contexto);
+
+    desenharBonus(contexto);
+
+    if (
+        !configuracoes ||
+        configuracoes.particulasAtivas()
+    ) {
+
+        desenharExplosoes(contexto);
+    }
 
     if (nave.vidas > 0) {
 
@@ -192,10 +499,11 @@ function desenharCena(delta) {
             tempoInvulneravel === 0 ||
             Math.floor(tempoInvulneravel * 10) % 2 === 0
         ) {
-            nave.desenhar(ctx);
+
+            nave.desenhar(contexto);
         }
 
-        desenharEscudo(ctx, nave);
+        desenharEscudo(contexto, nave);
     }
 }
 
@@ -210,9 +518,15 @@ function concluirFase() {
 
     cancelarJogo();
 
+    audioJogo.musica("silencio");
+
+    audioJogo.efeito("fase", 0.25);
+
     faseEmTransicao = true;
 
-    document.getElementById("titulo-pausa").textContent =
+    document.getElementById(
+        "titulo-pausa"
+    ).textContent =
         "FASE " + formatarFase(faseAtual) + " CONCLUÍDA";
 
     const resultado =
@@ -220,8 +534,7 @@ function concluirFase() {
 
     resultado.textContent =
         "Jogador: " + nomeJogador + "\n" +
-        "Pontuação: " +
-        inimigosDestruidos * pontosPorInimigo + "\n" +
+        "Pontuação: " + inimigosDestruidos * pontosPorInimigo + "\n" +
         "Tempo: " + formatarTempo(tempoPartida) + "\n" +
         "Vidas restantes: " + nave.vidas;
 
@@ -236,11 +549,19 @@ function concluirFase() {
 
     botao.hidden = false;
 
-    document.getElementById("btn-pausar").hidden = true;
+    document.getElementById(
+        "btn-config-pausa"
+    ).hidden = true;
+
+    document.getElementById(
+        "btn-pausar"
+    ).hidden = true;
 
     mostrarMelhorias();
 
-    document.getElementById("menu-pausa").hidden = false;
+    document.getElementById(
+        "menu-pausa"
+    ).hidden = false;
 }
 
 function iniciarProximaFase() {
@@ -267,6 +588,8 @@ function iniciarProximaFase() {
 
     explosoes = [];
 
+    ultimoSegundoAlerta = null;
+
     nave.x =
         canvas.width / 2 - nave.largura / 2;
 
@@ -286,56 +609,129 @@ function iniciarProximaFase() {
     ultimoTempo = null;
 
     jogoAtivo = true;
+
     jogoPausado = false;
+
     faseEmTransicao = false;
 
-    animacao = requestAnimationFrame(loop);
+    iniciarCombateComContagem();
 }
 
 function encerrarPartida(vitoria = false) {
+
+    const registrarPartida = jogoAtivo;
 
     cancelarJogo();
 
     ocultarMelhorias();
 
+    audioJogo.musica("silencio");
+
+    audioJogo.efeito(
+        vitoria ? "vitoria" : "gameover",
+        vitoria ? 0.75 : 0.30
+    );
+
     const pontos =
         inimigosDestruidos * pontosPorInimigo;
+
+    const vidasRestantes =
+        Math.max(0, nave.vidas);
+
+    if (registrarPartida) {
+
+        const recorde =
+            acabamentoJogo.registrarRecorde(
+                nomeJogador,
+                pontos
+            );
+
+        salvarPontuacaoRanking(
+            nomeJogador,
+            pontos,
+            faseAtual,
+            tempoPartida,
+            vitoria,
+            vidasRestantes
+        );
+
+        acabamentoJogo.mostrarRecorde(recorde);
+    }
 
     const resultado =
         document.getElementById("resultado-partida");
 
+    const mensagemVitoria =
+        vitoria
+            ? "TITÃ DESTRUÍDO\nVocê dominou o espaço!\n\n"
+            : "";
+
     resultado.textContent =
+        mensagemVitoria +
         "Jogador: " + nomeJogador + "\n" +
         "Pontuação: " + pontos + "\n" +
         "Tempo: " + formatarTempo(tempoPartida) + "\n" +
         "Fase alcançada: " + formatarFase(faseAtual) + "/10\n" +
-        "Inimigos destruídos: " + inimigosDestruidos;
+        "Inimigos destruídos: " + inimigosDestruidos + "\n" +
+        "Vidas restantes: " + vidasRestantes;
 
     resultado.hidden = false;
 
-    document.getElementById("titulo-pausa").textContent =
+    document.getElementById(
+        "trofeu-vitoria"
+    ).hidden = !vitoria;
+
+    document.getElementById(
+        "titulo-pausa"
+    ).textContent =
         vitoria ? "MISSÃO CUMPRIDA!" : "GAME OVER";
 
-    document.getElementById("btn-continuar").hidden = true;
+    document.getElementById(
+        "btn-continuar"
+    ).hidden = true;
 
-    document.getElementById("btn-pausar").hidden = true;
+    document.getElementById(
+        "btn-config-pausa"
+    ).hidden = true;
 
-    document.getElementById("menu-pausa").hidden = false;
+    document.getElementById(
+        "btn-pausar"
+    ).hidden = true;
+
+    const menu =
+        document.getElementById("menu-pausa");
+
+    menu.classList.toggle("vitoria", vitoria);
+
+    menu.hidden = false;
 }
 
 function pausarJogo() {
 
-    if (!jogoAtivo || jogoPausado) return;
+    if (
+        !jogoAtivo ||
+        jogoPausado ||
+        acabamentoJogo.contagemAtiva()
+    ) return;
 
     jogoPausado = true;
 
     cancelAnimationFrame(animacao);
 
     limparTeclas();
+
     limparControlesMobile();
+
+    audioJogo.musica("silencio");
+
+    audioJogo.pararEfeitos();
+
+    ultimoSegundoAlerta = null;
 }
 
 function continuarJogo() {
+
+    if (acabamentoJogo.contagemAtiva()) return;
 
     if (faseEmTransicao) {
 
@@ -346,26 +742,38 @@ function continuarJogo() {
 
     if (!jogoAtivo || !jogoPausado) return;
 
-    jogoPausado = false;
-    ultimoTempo = null;
-
-    limparTeclas();
-    limparControlesMobile();
-
-    animacao = requestAnimationFrame(loop);
+    iniciarCombateComContagem();
 }
 
 function cancelarJogo() {
 
+    acabamentoJogo.cancelarContagem();
+
     jogoAtivo = false;
+
     jogoPausado = false;
+
     faseEmTransicao = false;
 
     cancelAnimationFrame(animacao);
 
     limparTeclas();
+
     limparControlesMobile();
 }
+
+document.getElementById(
+    "btn-voltar"
+).addEventListener("click", function() {
+
+    audioJogo.pararEfeitos();
+
+    audioJogo.musica("menu");
+
+    audioJogo.ativar();
+
+    acabamentoJogo.atualizarIndicador();
+});
 
 window.addEventListener("resize", function() {
 
@@ -374,25 +782,38 @@ window.addEventListener("resize", function() {
     limparControlesMobile();
 
     const larguraAnterior = canvas.width;
+
     const alturaAnterior = canvas.height;
 
-    const proporcaoX = nave.x / larguraAnterior;
-    const proporcaoY = nave.y / alturaAnterior;
+    const proporcaoX =
+        nave.x / larguraAnterior;
+
+    const proporcaoY =
+        nave.y / alturaAnterior;
 
     ajustarCanvas();
 
-    nave.x = Math.max(0, Math.min(
-        proporcaoX * canvas.width,
-        canvas.width - nave.largura
-    ));
+    nave.x = Math.max(
+        0,
+        Math.min(
+            proporcaoX * canvas.width,
+            canvas.width - nave.largura
+        )
+    );
 
-    nave.y = Math.max(0, Math.min(
-        proporcaoY * canvas.height,
-        canvas.height - nave.altura
-    ));
+    nave.y = Math.max(
+        0,
+        Math.min(
+            proporcaoY * canvas.height,
+            canvas.height - nave.altura
+        )
+    );
 
-    const fatorX = canvas.width / larguraAnterior;
-    const fatorY = canvas.height / alturaAnterior;
+    const fatorX =
+        canvas.width / larguraAnterior;
+
+    const fatorY =
+        canvas.height / alturaAnterior;
 
     redimensionarTiros(fatorX, fatorY);
 
@@ -404,7 +825,11 @@ window.addEventListener("resize", function() {
 
     redimensionarBonus(fatorX, fatorY);
 
-    if (jogoPausado || faseEmTransicao) {
+    if (
+        jogoPausado ||
+        faseEmTransicao ||
+        acabamentoJogo.contagemAtiva()
+    ) {
 
         desenharCena(0);
     }

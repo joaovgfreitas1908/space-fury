@@ -1,64 +1,38 @@
 class Inimigo {
     constructor(canvas, x) {
-
         const config = configuracaoFase();
-
         this.largura = 65;
         this.altura = 70;
-
         this.x = x;
         this.y = -this.altura;
-
         this.vidas = config.vida;
         this.vidasMaximas = config.vida;
-
-        this.velocidade =
-            config.velocidadeInimigo + Math.random() * 35;
-
+        this.velocidade = config.velocidadeInimigo + Math.random() * 35;
         this.direcao = Math.random() < 0.5 ? -1 : 1;
         this.direcaoY = 1;
-
         this.tempoRecuo = 0;
         this.velocidadeRecuo = 130 + faseAtual * 12;
-
         this.tempoReacao = 1 + Math.random() * 2;
         this.tempoEsquiva = 0;
         this.tempoDesvio = 0;
-
         this.intervaloTiro = config.intervaloTiro;
-
-        this.tempoDisparo =
-            this.intervaloTiro + Math.random();
+        this.tempoDisparo = this.intervaloTiro + Math.random();
     }
 
     limiteInferior(canvas) {
-        return Math.max(
-            55,
-            canvas.height * 0.62 - this.altura
-        );
+        return Math.max(55, canvas.height * 0.62 - this.altura);
     }
 
     recuar(nave) {
-
         if (this.tempoRecuo > 0) return;
 
-        const centroX =
-            this.x + this.largura / 2;
+        const centroX = this.x + this.largura / 2;
+        const centroY = this.y + this.altura / 2;
+        const centroNaveX = nave.x + nave.largura / 2;
+        const centroNaveY = nave.y + nave.altura / 2;
 
-        const centroY =
-            this.y + this.altura / 2;
-
-        const centroNaveX =
-            nave.x + nave.largura / 2;
-
-        const centroNaveY =
-            nave.y + nave.altura / 2;
-
-        this.direcao =
-            centroX < centroNaveX ? -1 : 1;
-
-        this.direcaoY =
-            centroY < centroNaveY ? -1 : 1;
+        this.direcao = centroX < centroNaveX ? -1 : 1;
+        this.direcaoY = centroY < centroNaveY ? -1 : 1;
 
         if (this.x < 20) {
             this.direcao = 1;
@@ -68,27 +42,16 @@ class Inimigo {
             this.direcao = -1;
         }
 
-        this.tempoRecuo =
-            0.4 + faseAtual * 0.035;
-
+        this.tempoRecuo = 0.4 + faseAtual * 0.035;
         this.tempoDesvio = 0;
     }
 
     perseguirJogador(nave) {
+        if (this.tempoReacao > 0 || this.tempoDesvio > 0) return;
 
-        if (
-            this.tempoReacao > 0 ||
-            this.tempoDesvio > 0
-        ) return;
-
-        const centroInimigo =
-            this.x + this.largura / 2;
-
-        const centroJogador =
-            nave.x + nave.largura / 2;
-
-        const distancia =
-            centroJogador - centroInimigo;
+        const centroInimigo = this.x + this.largura / 2;
+        const centroJogador = nave.x + nave.largura / 2;
+        const distancia = centroJogador - centroInimigo;
 
         const chancePerseguicao = Math.min(
             0.9,
@@ -99,9 +62,7 @@ class Inimigo {
             Math.abs(distancia) > 55 &&
             Math.random() < chancePerseguicao
         ) {
-
-            this.direcao =
-                distancia > 0 ? 1 : -1;
+            this.direcao = distancia > 0 ? 1 : -1;
         }
 
         this.tempoReacao = Math.max(
@@ -111,27 +72,17 @@ class Inimigo {
     }
 
     desviarDisparos(canvas) {
+        if (this.tempoEsquiva > 0 || this.tempoDesvio > 0) return;
 
-        if (
-            this.tempoEsquiva > 0 ||
-            this.tempoDesvio > 0
-        ) return;
-
-        const centroX =
-            this.x + this.largura / 2;
-
-        const alcance =
-            110 + (faseAtual - 7) * 15;
+        const centroX = this.x + this.largura / 2;
+        const alcance = 110 + (faseAtual - 7) * 15;
 
         const ameaca = tiros.find(tiro => {
 
             const distanciaY =
                 tiro.y - (this.y + this.altura);
 
-            if (
-                distanciaY < 0 ||
-                distanciaY > alcance
-            ) return false;
+            if (distanciaY < 0 || distanciaY > alcance) return false;
 
             const tempoAproximado =
                 distanciaY / tiro.velocidade;
@@ -150,8 +101,7 @@ class Inimigo {
         const centroTiro =
             ameaca.x + ameaca.largura / 2;
 
-        this.direcao =
-            centroTiro < centroX ? 1 : -1;
+        this.direcao = centroTiro < centroX ? 1 : -1;
 
         if (this.x < 45) {
             this.direcao = 1;
@@ -173,45 +123,35 @@ class Inimigo {
     atualizar(canvas, delta, nave) {
 
         this.tempoReacao = Math.max(
-            0,
-            this.tempoReacao - delta
+            0, this.tempoReacao - delta
         );
 
         this.tempoEsquiva = Math.max(
-            0,
-            this.tempoEsquiva - delta
+            0, this.tempoEsquiva - delta
         );
 
         this.tempoDesvio = Math.max(
-            0,
-            this.tempoDesvio - delta
+            0, this.tempoDesvio - delta
         );
 
         if (this.tempoRecuo > 0) {
 
             this.tempoRecuo = Math.max(
-                0,
-                this.tempoRecuo - delta
+                0, this.tempoRecuo - delta
             );
 
             this.x +=
-                this.direcao *
-                this.velocidadeRecuo *
-                delta;
+                this.direcao * this.velocidadeRecuo * delta;
 
             this.y +=
-                this.direcaoY *
-                this.velocidadeRecuo *
-                delta;
+                this.direcaoY * this.velocidadeRecuo * delta;
 
             this.x = Math.max(0, Math.min(
-                this.x,
-                canvas.width - this.largura
+                this.x, canvas.width - this.largura
             ));
 
             this.y = Math.max(0, Math.min(
-                this.y,
-                this.limiteInferior(canvas)
+                this.y, this.limiteInferior(canvas)
             ));
 
             return;
@@ -219,13 +159,9 @@ class Inimigo {
 
         if (this.y >= 0) {
 
-            if (faseAtual >= 7) {
-                this.desviarDisparos(canvas);
-            }
+            if (faseAtual >= 7) this.desviarDisparos(canvas);
 
-            if (faseAtual >= 4) {
-                this.perseguirJogador(nave);
-            }
+            if (faseAtual >= 4) this.perseguirJogador(nave);
         }
 
         const multiplicadorDesvio =
@@ -234,9 +170,7 @@ class Inimigo {
                 : 1;
 
         this.y +=
-            this.direcaoY *
-            this.velocidade *
-            delta;
+            this.direcaoY * this.velocidade * delta;
 
         this.x +=
             this.direcao *
@@ -330,6 +264,7 @@ class Inimigo {
         ctx.fill();
 
         ctx.fillStyle = "#ff9800";
+
         ctx.fillRect(-8, -35, 5, 10);
         ctx.fillRect(3, -35, 5, 10);
 
@@ -454,8 +389,12 @@ class TiroInimigo {
 
 let inimigos = [];
 let tirosInimigos = [];
+
 let tempoInimigo = 1.5;
 let intervaloGlobalTiros = 0;
+
+let titanInvocado = false;
+let tempoAlertaTitan = null;
 
 function buscarPosicaoInimigo(canvas) {
 
@@ -485,6 +424,120 @@ function buscarPosicaoInimigo(canvas) {
     return null;
 }
 
+function atualizarChegadaTitan(canvas, delta) {
+
+    if (titanInvocado) return;
+
+    if (tempoAlertaTitan === null) {
+
+        tempoAlertaTitan = 5;
+
+        tirosInimigos = [];
+
+        return;
+    }
+
+    tempoAlertaTitan = Math.max(
+        0,
+        tempoAlertaTitan - delta
+    );
+
+    if (tempoAlertaTitan <= 0) {
+
+        inimigos.push(new Boss(canvas));
+
+        titanInvocado = true;
+        tempoAlertaTitan = null;
+    }
+}
+
+function desenharAlertaTitan(ctx) {
+
+    if (tempoAlertaTitan === null) return;
+
+    const largura = ctx.canvas.width;
+    const altura = ctx.canvas.height;
+
+    const centroX = largura / 2;
+    const centroY = altura * 0.40;
+
+    const fonte = Math.min(
+        30,
+        largura / 17
+    );
+
+    ctx.save();
+
+    ctx.fillStyle = "rgba(90, 0, 25, 0.55)";
+
+    ctx.fillRect(
+        0,
+        centroY - 85,
+        largura,
+        170
+    );
+
+    ctx.strokeStyle = "#ff496c";
+    ctx.lineWidth = 2;
+
+    ctx.strokeRect(
+        0,
+        centroY - 85,
+        largura,
+        170
+    );
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    ctx.shadowColor = "#ff003c";
+    ctx.shadowBlur = 15;
+
+    ctx.fillStyle = "#ff496c";
+
+    ctx.font = "bold " + fonte + "px Courier New";
+
+    ctx.fillText(
+        "AMEAÇA DETECTADA",
+        centroX,
+        centroY - 52
+    );
+
+    ctx.fillStyle = "#ffffff";
+
+    ctx.font =
+        "bold " + fonte * 1.5 + "px Courier New";
+
+    ctx.fillText(
+        "TITÃ DESTRUIDOR",
+        centroX,
+        centroY - 8,
+        largura * 0.94
+    );
+
+    ctx.font =
+        "bold " + fonte * 0.65 + "px Courier New";
+
+    ctx.fillText(
+        "PREPARE-SE PARA O CONFRONTO FINAL",
+        centroX,
+        centroY + 28,
+        largura * 0.94
+    );
+
+    ctx.fillStyle = "#ff496c";
+
+    ctx.font = "bold 30px Courier New";
+
+    ctx.fillText(
+        Math.ceil(tempoAlertaTitan),
+        centroX,
+        centroY + 60
+    );
+
+    ctx.restore();
+}
+
 function atualizarInimigos(canvas, nave, delta) {
 
     const config = configuracaoFase();
@@ -499,30 +552,42 @@ function atualizarInimigos(canvas, nave, delta) {
         intervaloGlobalTiros - delta
     );
 
+    const metaComum =
+        faseAtual === 10
+            ? config.meta - 1
+            : config.meta;
+
     const restantes =
-        config.meta - eliminadosNaFase();
+        metaComum - eliminadosNaFase();
 
-    const limite = Math.min(
-        limiteProporcional(config.inimigos, canvas),
-        restantes
-    );
+    if (faseAtual === 10 && restantes <= 0) {
 
-    if (
-        tempoInimigo <= 0 &&
-        inimigos.length < limite
-    ) {
+        atualizarChegadaTitan(canvas, delta);
 
-        const x = buscarPosicaoInimigo(canvas);
+    } else {
 
-        if (x !== null) {
+        const limite = Math.min(
+            limiteProporcional(config.inimigos, canvas),
+            restantes
+        );
 
-            inimigos.push(new Inimigo(canvas, x));
+        if (
+            tempoInimigo <= 0 &&
+            inimigos.length < limite
+        ) {
 
-            tempoInimigo = config.intervaloInimigo;
+            const x = buscarPosicaoInimigo(canvas);
 
-        } else {
+            if (x !== null) {
 
-            tempoInimigo = 0.25;
+                inimigos.push(new Inimigo(canvas, x));
+
+                tempoInimigo = config.intervaloInimigo;
+
+            } else {
+
+                tempoInimigo = 0.25;
+            }
         }
     }
 
@@ -553,6 +618,8 @@ function desenharInimigos(ctx) {
     tirosInimigos.forEach(function(tiro) {
         tiro.desenhar(ctx);
     });
+
+    desenharAlertaTitan(ctx);
 }
 
 function reiniciarInimigos() {
@@ -562,11 +629,19 @@ function reiniciarInimigos() {
 
     tempoInimigo = 1.5;
     intervaloGlobalTiros = 0;
+
+    titanInvocado = false;
+    tempoAlertaTitan = null;
 }
 
 function redimensionarInimigos(fatorX, fatorY) {
 
     inimigos.forEach(function(inimigo) {
+
+        if (inimigo.ehBoss) {
+
+            inimigo.ajustarTamanho(canvas);
+        }
 
         inimigo.x = Math.max(0, Math.min(
             inimigo.x * fatorX,

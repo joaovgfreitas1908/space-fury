@@ -114,7 +114,7 @@ function aplicarBonus(tipo, nave) {
             break;
 
         case "triplo":
-            triploRestante = 10;
+            triploRestante = 8;
             break;
     }
 }

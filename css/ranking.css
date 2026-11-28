@@ -1,0 +1,316 @@
+.btn-ranking {
+    display: block;
+    width: 100%;
+    max-width: 340px;
+    margin: 12px auto 0;
+    padding: 14px;
+    background: #0c1226;
+    border: 1px solid #facc15;
+    border-radius: 6px;
+    color: #facc15;
+    font-size: 15px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.btn-ranking:hover {
+    background: #facc15;
+    color: #030510;
+    box-shadow: 0 0 20px #facc1555;
+}
+
+.pagina-ranking {
+    display: block;
+    padding: 30px 20px;
+}
+
+.ranking {
+    width: 100%;
+    max-width: 1100px;
+    margin: auto;
+}
+
+.ranking-cabecalho {
+    padding: 20px 0 30px;
+}
+
+.ranking-trofeu {
+    font-size: 65px;
+    margin-top: 20px;
+    filter: drop-shadow(0 0 15px #facc1566);
+}
+
+.ranking-cabecalho h1 {
+    font-size: clamp(36px, 8vw, 65px);
+    color: #facc15;
+    text-shadow: 0 0 25px #facc1555;
+    margin: 10px 0;
+}
+
+.ranking-cabecalho p {
+    color: #8996b8;
+    font-size: 15px;
+}
+
+.ranking-painel {
+    background: #0c1226;
+    border: 1px solid #facc1566;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 0 30px #facc151a;
+}
+
+.ranking-painel h2 {
+    color: #facc15;
+    font-size: 22px;
+    margin-bottom: 24px;
+    letter-spacing: 2px;
+}
+
+.ranking-criterios {
+    margin-bottom: 24px;
+    padding: 18px;
+    background: #10182e;
+    border: 1px solid #facc1533;
+    border-radius: 8px;
+    text-align: left;
+}
+
+.ranking-criterios h3 {
+    color: #facc15;
+    font-size: 15px;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.ranking-criterios p {
+    color: #8996b8;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 10px;
+}
+
+.ranking-criterios ol {
+    padding-left: 24px;
+    color: #b4bdd3;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.ranking-criterios li::marker {
+    color: #facc15;
+    font-weight: bold;
+}
+
+#lista-ranking {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ranking-item {
+    display: grid;
+    grid-template-columns:
+        50px minmax(100px, 1.5fr)
+        minmax(70px, 1fr)
+        minmax(55px, 0.8fr)
+        minmax(55px, 0.8fr)
+        minmax(65px, 0.8fr)
+        90px;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 12px;
+    background: #10182e;
+    border: 1px solid #334b73;
+    border-radius: 8px;
+}
+
+.ranking-item.posicao-1 {
+    border-color: #facc15;
+    background: linear-gradient(
+        90deg,
+        #302715,
+        #10182e
+    );
+}
+
+.ranking-item.posicao-2 {
+    border-color: #cbd5e1;
+}
+
+.ranking-item.posicao-3 {
+    border-color: #cd7f32;
+}
+
+.ranking-posicao {
+    font-size: 23px;
+    color: #8996b8;
+    font-weight: bold;
+}
+
+.ranking-dado {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.ranking-dado small {
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: #8996b8;
+}
+
+.ranking-dado strong {
+    font-size: 15px;
+    color: #ffffff;
+    overflow-wrap: anywhere;
+}
+
+.ranking-nome {
+    text-align: left;
+}
+
+.ranking-pontos strong {
+    color: #00e5ff;
+    font-size: 18px;
+}
+
+.ranking-vidas strong {
+    color: #ff496c;
+}
+
+.ranking-resultado.vitoria strong {
+    color: #4ade80;
+}
+
+.ranking-resultado.derrota strong {
+    color: #ff496c;
+}
+
+#ranking-vazio {
+    color: #b4bdd3;
+    padding: 30px 15px;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.ranking-aviso {
+    color: #8996b8;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 22px;
+}
+
+.ranking-voltar {
+    display: inline-block;
+    margin-top: 25px;
+    padding: 14px 25px;
+    border: 1px solid #00e5ff;
+    border-radius: 6px;
+    background: #0c1226;
+    color: #00e5ff;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.ranking-voltar:hover {
+    background: #00e5ff;
+    color: #030510;
+    box-shadow: 0 0 20px #00e5ff55;
+}
+
+.btn-ranking:focus-visible,
+.ranking-voltar:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 4px;
+}
+
+@media (max-width: 850px) {
+
+    .pagina-ranking {
+        padding: 15px;
+    }
+
+    .ranking-painel {
+        padding: 12px;
+    }
+
+    .ranking-painel h2 {
+        font-size: 19px;
+    }
+
+    .ranking-criterios {
+        padding: 14px;
+    }
+
+    .ranking-criterios h3 {
+        font-size: 13px;
+    }
+
+    .ranking-criterios ol {
+        font-size: 13px;
+    }
+
+    .ranking-item {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        padding: 14px 10px;
+        gap: 14px 8px;
+    }
+
+    .ranking-posicao {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .ranking-nome {
+        grid-column: 2 / 5;
+        grid-row: 1;
+    }
+
+    .ranking-dado strong {
+        font-size: 14px;
+    }
+
+    .ranking-pontos strong {
+        font-size: 17px;
+    }
+
+    .ranking-resultado {
+        grid-column: 1 / -1;
+        border-top: 1px solid #334b73;
+        padding-top: 10px;
+    }
+
+    .ranking-trofeu {
+        font-size: 55px;
+    }
+
+    .btn-ranking {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 400px) {
+
+    .ranking-item {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ranking-nome {
+        grid-column: 2;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .btn-ranking,
+    .ranking-voltar {
+        transition: none;
+    }
+}

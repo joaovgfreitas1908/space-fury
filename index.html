@@ -3,13 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Space Fury</title>
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/mobile.css">
     <link rel="stylesheet" href="css/fases.css">
     <link rel="stylesheet" href="css/powerups.css">
+    <link rel="stylesheet" href="css/manual.css">
+    <link rel="stylesheet" href="css/ranking.css">
+    <link rel="stylesheet" href="css/configuracoes.css">
+    <link rel="stylesheet" href="css/acabamento.css">
 
     <script src="js/teclado.js" defer></script>
     <script src="js/fundo.js" defer></script>
@@ -17,64 +20,52 @@
     <script src="js/tiro.js" defer></script>
     <script src="js/fases.js" defer></script>
     <script src="js/inimigos.js" defer></script>
+    <script src="js/boss.js" defer></script>
     <script src="js/asteroides.js" defer></script>
     <script src="js/colisoes.js" defer></script>
     <script src="js/melhorias.js" defer></script>
     <script src="js/powerups.js" defer></script>
     <script src="js/mobile.js" defer></script>
+    <script src="js/ranking.js" defer></script>
+    <script src="js/audio.js" defer></script>
+    <script src="js/acabamento.js" defer></script>
     <script src="js/game.js" defer></script>
     <script src="js/menu.js" defer></script>
+    <script src="js/configuracoes.js" defer></script>
 </head>
 
 <body>
-
     <main>
 
         <section id="menu-inicial" class="menu">
+
+            <span id="indicador-audio" role="img" aria-label="Som ativado">🔊</span>
 
             <span class="subtitulo">ARCADE SPACE SHOOTER</span>
 
             <h1>SPACE <span>FURY</span></h1>
 
-            <p class="descricao">
-                Sobreviva. Destrua. Domine o espaço.
-            </p>
+            <p class="autoria">Developed by João Victor</p>
+
+            <p class="descricao">Sobreviva. Destrua. Domine o espaço.</p>
 
             <form id="form-jogador">
 
                 <label for="nome-jogador">Nome do jogador</label>
 
-                <input
-                    type="text"
-                    id="nome-jogador"
-                    placeholder="Digite seu nome"
-                    maxlength="20"
-                    required
-                >
+                <input type="text" id="nome-jogador" placeholder="Digite seu nome" maxlength="20" required>
 
-                <button type="submit" class="btn-play">
-                    ▶ PLAY
-                </button>
+                <button type="submit" class="btn-play">▶ PLAY</button>
 
             </form>
 
-            <div class="controles">
+            <a href="manual.html" class="btn-manual">MANUAL DO PILOTO</a>
 
-                <h2>CONTROLES</h2>
+            <a href="ranking.html" class="btn-ranking">🏆 RANKING</a>
 
-                <div class="controles-desktop">
-                    <p>WASD ou Setas — Movimentação</p>
-                    <p>ESPAÇO — Disparar</p>
-                    <p>ESC — Pausar</p>
-                </div>
-
-                <div class="controles-mobile">
-                    <p>Arraste o dedo — Movimentação</p>
-                    <p>ATIRAR — Disparar</p>
-                    <p>PAUSE — Pausar</p>
-                </div>
-
-            </div>
+            <button type="button" id="btn-config-menu" class="btn-configuracoes">
+                ⚙ CONFIGURAÇÕES
+            </button>
 
             <footer>SPACE FURY © 2026</footer>
 
@@ -94,17 +85,11 @@
 
                     <span id="numero-fase">FASE: 01/10</span>
 
-                    <span id="nome-ciclo">
-                        CICLO I — INICIAÇÃO
-                    </span>
+                    <span id="nome-ciclo">CICLO I — INICIAÇÃO</span>
 
                     <span id="meta-fase">INIMIGOS: 0/5</span>
 
-                    <progress id="progresso-fase"
-                        value="0"
-                        max="5"
-                        aria-label="Progresso da fase">
-                    </progress>
+                    <progress id="progresso-fase" value="0" max="5" aria-label="Progresso da fase"></progress>
 
                 </div>
 
@@ -117,13 +102,26 @@
             <button id="btn-pausar">Ⅱ PAUSE</button>
 
             <button id="btn-atirar" aria-label="Atirar">
-                <span>⊕</span>
-                ATIRAR
+                <span>⊕</span> ATIRAR
             </button>
+
+            <div id="contagem-regressiva" hidden role="status" aria-live="polite">
+
+                <div class="contagem-painel">
+
+                    <span id="texto-contagem">PREPARE-SE</span>
+
+                    <strong id="numero-contagem">3</strong>
+
+                </div>
+
+            </div>
 
             <div id="menu-pausa" hidden>
 
                 <div class="painel-pausa">
+
+                    <div id="trofeu-vitoria" hidden aria-hidden="true">🏆</div>
 
                     <h2 id="titulo-pausa">PAUSADO</h2>
 
@@ -131,17 +129,21 @@
 
                     <p id="resultado-partida" hidden></p>
 
+                    <div id="aviso-recorde" hidden role="status">
+
+                        <strong>🏆 NOVO RECORDE!</strong>
+
+                        <span id="pontos-recorde"></span>
+
+                    </div>
+
                     <div id="painel-melhorias" hidden>
 
                         <p id="ciclo-melhoria"></p>
 
                         <p id="progresso-melhorias-texto"></p>
 
-                        <progress id="progresso-melhorias"
-                            value="0"
-                            max="3"
-                            aria-label="Melhorias confirmadas no ciclo">
-                        </progress>
+                        <progress id="progresso-melhorias" value="0" max="2" aria-label="Melhorias confirmadas no ciclo"></progress>
 
                         <h3>ESCOLHA SUA MELHORIA</h3>
 
@@ -153,17 +155,15 @@
 
                     </div>
 
-                    <button id="btn-continuar">
-                        ▶ CONTINUAR
+                    <button id="btn-continuar">▶ CONTINUAR</button>
+
+                    <button type="button" id="btn-config-pausa" class="btn-configuracoes">
+                        ⚙ CONFIGURAÇÕES
                     </button>
 
-                    <button id="btn-reiniciar">
-                        ↻ REINICIAR
-                    </button>
+                    <button id="btn-reiniciar">↻ REINICIAR</button>
 
-                    <button id="btn-voltar">
-                        VOLTAR AO MENU
-                    </button>
+                    <button id="btn-voltar">VOLTAR AO MENU</button>
 
                 </div>
 
@@ -172,6 +172,118 @@
         </section>
 
     </main>
+
+    <dialog id="painel-configuracoes" aria-labelledby="titulo-configuracoes">
+
+        <header class="config-cabecalho">
+
+            <h2 id="titulo-configuracoes">⚙ CONFIGURAÇÕES</h2>
+
+            <button type="button" id="btn-fechar-config" aria-label="Fechar configurações">
+                ×
+            </button>
+
+        </header>
+
+        <section class="config-secao">
+
+            <h3>ÁUDIO</h3>
+
+            <div class="config-linha">
+
+                <span>Som do jogo</span>
+
+                <button type="button" class="config-toggle" data-preferencia="som" aria-label="Som do jogo" aria-pressed="true">
+                    ON
+                </button>
+
+            </div>
+
+            <div class="config-volume">
+
+                <label for="volume-geral">Volume geral</label>
+
+                <input type="range" id="volume-geral" min="0" max="100" step="5" value="70">
+
+                <output id="valor-geral" for="volume-geral">70%</output>
+
+            </div>
+
+            <div class="config-volume">
+
+                <label for="volume-musica">Música</label>
+
+                <input type="range" id="volume-musica" min="0" max="100" step="5" value="50">
+
+                <output id="valor-musica" for="volume-musica">50%</output>
+
+            </div>
+
+            <div class="config-volume">
+
+                <label for="volume-efeitos">Efeitos sonoros</label>
+
+                <input type="range" id="volume-efeitos" min="0" max="100" step="5" value="80">
+
+                <output id="valor-efeitos" for="volume-efeitos">80%</output>
+
+            </div>
+
+        </section>
+
+        <section class="config-secao">
+
+            <h3>VISUAL</h3>
+
+            <div class="config-linha">
+
+                <span>Efeitos de brilho</span>
+
+                <button type="button" class="config-toggle" data-preferencia="brilho" aria-label="Efeitos de brilho" aria-pressed="true">
+                    ON
+                </button>
+
+            </div>
+
+            <div class="config-linha">
+
+                <span>Partículas de explosão</span>
+
+                <button type="button" class="config-toggle" data-preferencia="particulas" aria-label="Partículas de explosão" aria-pressed="true">
+                    ON
+                </button>
+
+            </div>
+
+            <div class="config-linha">
+
+                <span>Tela cheia</span>
+
+                <button type="button" id="config-tela-cheia" class="config-toggle" aria-label="Tela cheia" aria-pressed="false">
+                    OFF
+                </button>
+
+            </div>
+
+        </section>
+
+        <p id="status-config" role="status" aria-live="polite">
+            As preferências são salvas automaticamente.
+        </p>
+
+        <div class="config-acoes">
+
+            <button type="button" id="btn-restaurar-config">
+                ↻ RESTAURAR
+            </button>
+
+            <button type="button" id="btn-voltar-config">
+                ✓ CONCLUÍDO
+            </button>
+
+        </div>
+
+    </dialog>
 
 </body>
 </html>

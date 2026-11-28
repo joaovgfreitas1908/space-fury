@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Ranking | Space Fury</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/ranking.css">
+
+    <script src="js/ranking.js" defer></script>
+</head>
+
+<body class="pagina-ranking">
+
+    <main class="ranking">
+
+        <header class="ranking-cabecalho">
+
+            <span class="subtitulo">SPACE FURY</span>
+
+            <div class="ranking-trofeu">🏆</div>
+
+            <h1>RANKING</h1>
+
+            <p>Os melhores pilotos da galáxia.</p>
+
+        </header>
+
+        <section class="ranking-painel">
+
+            <h2>TOP 10 PILOTOS</h2>
+
+            <div class="ranking-criterios">
+
+                <h3>CRITÉRIOS DE CLASSIFICAÇÃO</h3>
+
+                <p>As posições são definidas pela seguinte ordem de prioridade:</p>
+
+                <ol>
+                    <li>Maior pontuação.</li>
+                    <li>Vitória sobre o Titã Destruidor.</li>
+                    <li>Maior quantidade de vidas restantes.</li>
+                    <li>Menor tempo de partida.</li>
+                </ol>
+
+            </div>
+
+            <p id="ranking-vazio" hidden>
+                Nenhuma pontuação registrada.
+                Seja o primeiro a conquistar seu lugar!
+            </p>
+
+            <ol id="lista-ranking"></ol>
+
+        </section>
+
+        <p class="ranking-aviso">
+            As pontuações são armazenadas neste navegador.
+        </p>
+
+        <a href="index.html" class="ranking-voltar">
+            ← VOLTAR AO MENU
+        </a>
+
+        <footer>SPACE FURY © 2026</footer>
+
+    </main>
+
+</body>
+</html>

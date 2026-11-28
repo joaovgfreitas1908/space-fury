@@ -1,5 +1,5 @@
 class Tiro {
-    constructor(x, y, velocidadeX = 0) {
+    constructor(x, y, velocidadeX = 0, dano = null) {
 
         this.largura = 5;
         this.altura = 22;
@@ -9,6 +9,8 @@ class Tiro {
 
         this.velocidade = 650;
         this.velocidadeX = velocidadeX;
+
+        this.dano = dano;
     }
 
     atualizar(delta) {
@@ -64,18 +66,53 @@ function atualizarTiros(nave, delta, disparando) {
 
     if (disparando && recargaTiro <= 0) {
 
-        const deslocamentos = disparoTriploAtivo()
-            ? [-18, 0, 18]
-            : [0];
+        const centroX = nave.x + nave.largura / 2;
 
-        deslocamentos.forEach(function(deslocamento) {
+        if (disparoTriploAtivo()) {
+
+            const aberturaMaxima = canvas.width * 0.16;
+
+            const deslocamentoLateral = Math.min(
+                18,
+                aberturaMaxima * 0.2
+            );
+
+            const velocidadeLateral = Math.min(
+                90,
+                (aberturaMaxima - deslocamentoLateral) *
+                650 / Math.max(1, canvas.height)
+            );
 
             tiros.push(new Tiro(
-                nave.x + nave.largura / 2 + deslocamento,
+                centroX - deslocamentoLateral,
                 nave.y,
-                deslocamento * 5
+                -velocidadeLateral,
+                nave.dano * 0.5
             ));
-        });
+
+            tiros.push(new Tiro(
+                centroX,
+                nave.y,
+                0,
+                nave.dano
+            ));
+
+            tiros.push(new Tiro(
+                centroX + deslocamentoLateral,
+                nave.y,
+                velocidadeLateral,
+                nave.dano * 0.5
+            ));
+
+        } else {
+
+            tiros.push(new Tiro(
+                centroX,
+                nave.y,
+                0,
+                nave.dano
+            ));
+        }
 
         recargaTiro += intervaloTiroAtual(nave);
     }
