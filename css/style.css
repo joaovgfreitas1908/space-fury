@@ -495,3 +495,165 @@ canvas {
         animation: none;
     }
 }
+
+.bloco-pontuacao {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+}
+
+#indicador-combo {
+    color: #facc15;
+    text-shadow: 0 0 8px #facc1577;
+    font-size: 13px;
+    font-weight: bold;
+    white-space: nowrap;
+    line-height: 1.2;
+}
+
+#menu-pausa.vitoria .painel-pausa {
+    max-height: 96%;
+    overflow-y: auto;
+}
+
+@media (max-width: 600px) {
+
+    #indicador-combo {
+        font-size: 11px;
+    }
+}
+
+#menu-pausa.partida-encerrada .painel-pausa {
+    width: 94%;
+    max-width: 460px;
+    max-height: 92%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 16px;
+    gap: 8px;
+}
+
+#menu-pausa.partida-encerrada .painel-pausa > * {
+    flex-shrink: 0;
+}
+
+#menu-pausa.partida-encerrada .painel-pausa > p {
+    margin-bottom: 0;
+}
+
+#menu-pausa.partida-encerrada #resultado-partida {
+    font-size: 14px;
+    line-height: 1.4;
+    padding: 5px;
+}
+
+#extrato-pontuacao {
+    padding: 10px;
+    border: 1px solid #334b73;
+    border-radius: 8px;
+    background: #080d1c;
+    text-align: left;
+}
+
+#titulo-extrato {
+    margin-bottom: 8px;
+    color: #00e5ff;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.3;
+}
+
+#itens-extrato {
+    display: grid;
+    gap: 6px;
+}
+
+#itens-extrato > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 1.3;
+}
+
+#itens-extrato dt {
+    color: #b4bdd3;
+    overflow-wrap: anywhere;
+}
+
+#itens-extrato dd {
+    color: #4ade80;
+    font-weight: bold;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.total-extrato {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid #334b73;
+    color: #00e5ff;
+    font-size: 12px;
+}
+
+#total-extrato {
+    font-size: 30px;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+
+#menu-pausa.vitoria #extrato-pontuacao {
+    border-color: #facc1555;
+}
+
+#menu-pausa.vitoria #titulo-extrato,
+#menu-pausa.vitoria .total-extrato {
+    color: #facc15;
+}
+
+#menu-pausa.vitoria .total-extrato {
+    border-color: #facc1555;
+}
+
+#menu-pausa.partida-encerrada .painel-pausa button {
+    padding: 10px;
+}
+
+@media (max-width: 600px), (max-height: 650px) {
+
+    #menu-pausa.partida-encerrada .painel-pausa {
+        padding: 12px;
+        gap: 6px;
+    }
+
+    #menu-pausa.partida-encerrada #trofeu-vitoria {
+        font-size: 48px;
+    }
+
+    #menu-pausa.partida-encerrada #titulo-pausa {
+        font-size: 23px;
+    }
+
+    #menu-pausa.partida-encerrada #resultado-partida {
+        font-size: 12px;
+    }
+
+    #itens-extrato > div {
+        font-size: 12px;
+    }
+
+    #itens-extrato {
+        gap: 4px;
+    }
+
+    #total-extrato {
+        font-size: 25px;
+    }
+}

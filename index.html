@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Space Fury</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=3">
     <link rel="stylesheet" href="css/mobile.css">
     <link rel="stylesheet" href="css/fases.css">
     <link rel="stylesheet" href="css/powerups.css">
@@ -22,14 +22,14 @@
     <script src="js/inimigos.js" defer></script>
     <script src="js/boss.js" defer></script>
     <script src="js/asteroides.js" defer></script>
-    <script src="js/colisoes.js" defer></script>
+    <script src="js/colisoes.js?v=2" defer></script>
     <script src="js/melhorias.js" defer></script>
     <script src="js/powerups.js" defer></script>
     <script src="js/mobile.js" defer></script>
     <script src="js/ranking.js" defer></script>
     <script src="js/audio.js" defer></script>
     <script src="js/acabamento.js" defer></script>
-    <script src="js/game.js" defer></script>
+    <script src="js/game.js?v=3" defer></script>
     <script src="js/menu.js" defer></script>
     <script src="js/configuracoes.js" defer></script>
 </head>
@@ -77,7 +77,13 @@
 
                 <span id="vidas-jogador">VIDAS: ♥ ♥ ♥</span>
 
-                <span id="pontuacao">PONTOS: 0</span>
+                <div class="bloco-pontuacao">
+
+                    <span id="pontuacao">PONTOS: 0</span>
+
+                    <span id="indicador-combo" hidden></span>
+
+                </div>
 
                 <span id="cronometro">TEMPO: 00:00</span>
 
@@ -128,6 +134,22 @@
                     <p>SPACE FURY</p>
 
                     <p id="resultado-partida" hidden></p>
+
+                    <section id="extrato-pontuacao" hidden aria-labelledby="titulo-extrato">
+
+                        <h3 id="titulo-extrato">DETALHAMENTO DA PONTUAÇÃO</h3>
+
+                        <dl id="itens-extrato"></dl>
+
+                        <div class="total-extrato">
+
+                            <span>PONTUAÇÃO FINAL</span>
+
+                            <strong id="total-extrato">0</strong>
+
+                        </div>
+
+                    </section>
 
                     <div id="aviso-recorde" hidden role="status">
 

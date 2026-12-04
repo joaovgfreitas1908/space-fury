@@ -3,7 +3,38 @@ let tempoProtecaoInicial = 0;
 let inimigosDestruidos = 0;
 let danosNaFase = 0;
 
+let pontuacaoPartida = 0;
+let comboAtual = 0;
+let asteroidesDestruidos = 0;
+
 let explosoes = [];
+
+function obterMultiplicadorCombo() {
+
+    if (comboAtual >= 20) return 2;
+    if (comboAtual >= 10) return 1.5;
+    if (comboAtual >= 5) return 1.2;
+
+    return 1;
+}
+
+function registrarEliminacao() {
+
+    inimigosDestruidos++;
+
+    comboAtual++;
+
+    pontuacaoPartida += Math.round(
+        pontosPorInimigo * obterMultiplicadorCombo()
+    );
+}
+
+function registrarAsteroideDestruido() {
+
+    asteroidesDestruidos++;
+
+    pontuacaoPartida += 20;
+}
 
 function verificarColisao(a, b) {
     return (
@@ -75,6 +106,8 @@ function receberDano(nave) {
     nave.vidas--;
 
     danosNaFase++;
+
+    comboAtual = 0;
 
     tempoInvulneravel = 2;
 
@@ -188,6 +221,8 @@ function atualizarColisoes(nave, delta) {
                 asteroides.splice(j, 1);
                 tiros.splice(i, 1);
 
+                registrarAsteroideDestruido();
+
                 atingiu = true;
 
                 break;
@@ -216,7 +251,7 @@ function atualizarColisoes(nave, delta) {
 
                     inimigos.splice(j, 1);
 
-                    inimigosDestruidos++;
+                    registrarEliminacao();
                 }
 
                 break;
@@ -273,6 +308,10 @@ function reiniciarColisoes() {
     tempoInvulneravel = 0;
     inimigosDestruidos = 0;
     danosNaFase = 0;
+
+    pontuacaoPartida = 0;
+    comboAtual = 0;
+    asteroidesDestruidos = 0;
 
     explosoes = [];
 }

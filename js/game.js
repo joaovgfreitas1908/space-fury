@@ -8,16 +8,28 @@ let faseEmTransicao = false;
 let animacao;
 let ultimoTempo = null;
 let tempoPartida = 0;
+let fasesPerfeitas = 0;
 let ultimoSegundoAlerta = null;
 
 const pontosPorInimigo = 100;
+const bonusFasePerfeita = 300;
+const bonusTitan = 1000;
+const bonusPorVida = 500;
+const bonusTempoMaximo = 3000;
+const descontoPorSegundo = 5;
+
+function calcularBonusTempo() {
+
+    return Math.max(
+        0,
+        bonusTempoMaximo - Math.floor(tempoPartida) * descontoPorSegundo
+    );
+}
 
 function formatarTempo(tempo) {
 
     const totalSegundos = Math.floor(tempo);
-
     const minutos = Math.floor(totalSegundos / 60);
-
     const segundos = totalSegundos % 60;
 
     return String(minutos).padStart(2, "0") + ":" +
@@ -26,13 +38,29 @@ function formatarTempo(tempo) {
 
 function atualizarPlacar() {
 
-    const pontos = inimigosDestruidos * pontosPorInimigo;
-
     document.getElementById("pontuacao").textContent =
-        "PONTOS: " + pontos;
+        "PONTOS: " + pontuacaoPartida;
 
     document.getElementById("cronometro").textContent =
         "TEMPO: " + formatarTempo(tempoPartida);
+
+    const indicadorCombo =
+        document.getElementById("indicador-combo");
+
+    if (indicadorCombo) {
+
+        const multiplicador = obterMultiplicadorCombo();
+
+        indicadorCombo.hidden = multiplicador === 1;
+
+        if (multiplicador > 1) {
+
+            indicadorCombo.textContent =
+                "⚡ COMBO " +
+                String(multiplicador).replace(".", ",") +
+                "x · " + comboAtual;
+        }
+    }
 }
 
 function atualizarMusicaPartida() {
@@ -270,7 +298,11 @@ function prepararMenuPausa() {
 
     document.getElementById(
         "menu-pausa"
-    ).classList.remove("vitoria");
+    ).classList.remove("vitoria", "partida-encerrada");
+
+    document.getElementById(
+        "extrato-pontuacao"
+    ).hidden = true;
 
     document.getElementById(
         "titulo-pausa"
@@ -373,6 +405,8 @@ function iniciarJogo() {
     prepararColisoesFase();
 
     tempoPartida = 0;
+
+    fasesPerfeitas = 0;
 
     ultimoSegundoAlerta = null;
 
@@ -509,6 +543,20 @@ function desenharCena(delta) {
 
 function concluirFase() {
 
+    if (!jogoAtivo || faseEmTransicao) return;
+
+    const bonusFase =
+        danosNaFase === 0 ? bonusFasePerfeita : 0;
+
+    pontuacaoPartida += bonusFase;
+
+    if (bonusFase > 0) {
+
+        fasesPerfeitas++;
+    }
+
+    atualizarPlacar();
+
     if (faseAtual >= fases.length) {
 
         encerrarPartida(true);
@@ -534,7 +582,8 @@ function concluirFase() {
 
     resultado.textContent =
         "Jogador: " + nomeJogador + "\n" +
-        "Pontuação: " + inimigosDestruidos * pontosPorInimigo + "\n" +
+        "Pontuação: " + pontuacaoPartida +
+        (bonusFase > 0 ? " (+" + bonusFase + ")" : "") + "\n" +
         "Tempo: " + formatarTempo(tempoPartida) + "\n" +
         "Vidas restantes: " + nave.vidas;
 
@@ -617,7 +666,98 @@ function iniciarProximaFase() {
     iniciarCombateComContagem();
 }
 
+function exibirExtratoPontuacao(
+    bonusTitanFinal,
+    bonusVidasFinal,
+    bonusTempoFinal
+) {
+
+    const pontosInimigos =
+        inimigosDestruidos * pontosPorInimigo;
+
+    const pontosAsteroides =
+        asteroidesDestruidos * 20;
+
+    const pontosFases =
+        fasesPerfeitas * bonusFasePerfeita;
+
+    const pontosCombo =
+        pontuacaoPartida -
+        pontosInimigos -
+        pontosAsteroides -
+        pontosFases -
+        bonusTitanFinal -
+        bonusVidasFinal -
+        bonusTempoFinal;
+
+    const categorias = [
+        [
+            "Inimigos (" + inimigosDestruidos + ")",
+            pontosInimigos
+        ],
+        [
+            "Asteroides (" + asteroidesDestruidos + ")",
+            pontosAsteroides
+        ],
+        [
+            "Bônus de combos",
+            pontosCombo
+        ],
+        [
+            "Fases perfeitas (" +
+            fasesPerfeitas + "/" + fases.length + ")",
+            pontosFases
+        ],
+        [
+            "Titã derrotado",
+            bonusTitanFinal
+        ],
+        [
+            "Bônus de vidas",
+            bonusVidasFinal
+        ],
+        [
+            "Bônus de velocidade",
+            bonusTempoFinal
+        ]
+    ];
+
+    const lista =
+        document.getElementById("itens-extrato");
+
+    lista.replaceChildren();
+
+    categorias.forEach(function(categoria) {
+
+        const linha = document.createElement("div");
+
+        const nome = document.createElement("dt");
+
+        const valor = document.createElement("dd");
+
+        nome.textContent = categoria[0];
+
+        valor.textContent =
+            "+" + categoria[1].toLocaleString("pt-BR");
+
+        linha.append(nome, valor);
+
+        lista.appendChild(linha);
+    });
+
+    document.getElementById(
+        "total-extrato"
+    ).textContent =
+        pontuacaoPartida.toLocaleString("pt-BR");
+
+    document.getElementById(
+        "extrato-pontuacao"
+    ).hidden = false;
+}
+
 function encerrarPartida(vitoria = false) {
+
+    if (!jogoAtivo) return;
 
     const registrarPartida = jogoAtivo;
 
@@ -632,11 +772,26 @@ function encerrarPartida(vitoria = false) {
         vitoria ? 0.75 : 0.30
     );
 
-    const pontos =
-        inimigosDestruidos * pontosPorInimigo;
-
     const vidasRestantes =
         Math.max(0, nave.vidas);
+
+    const bonusTitanFinal =
+        vitoria ? bonusTitan : 0;
+
+    const bonusVidasFinal =
+        vitoria ? vidasRestantes * bonusPorVida : 0;
+
+    const bonusTempoFinal =
+        vitoria ? calcularBonusTempo() : 0;
+
+    pontuacaoPartida +=
+        bonusTitanFinal +
+        bonusVidasFinal +
+        bonusTempoFinal;
+
+    const pontos = pontuacaoPartida;
+
+    atualizarPlacar();
 
     if (registrarPartida) {
 
@@ -669,13 +824,18 @@ function encerrarPartida(vitoria = false) {
     resultado.textContent =
         mensagemVitoria +
         "Jogador: " + nomeJogador + "\n" +
-        "Pontuação: " + pontos + "\n" +
-        "Tempo: " + formatarTempo(tempoPartida) + "\n" +
-        "Fase alcançada: " + formatarFase(faseAtual) + "/10\n" +
-        "Inimigos destruídos: " + inimigosDestruidos + "\n" +
-        "Vidas restantes: " + vidasRestantes;
+        "Fase: " + formatarFase(faseAtual) +
+        "/" + fases.length +
+        " | Tempo: " + formatarTempo(tempoPartida) + "\n" +
+        "Vidas restantes: " + vidasRestantes + "/3";
 
     resultado.hidden = false;
+
+    exibirExtratoPontuacao(
+        bonusTitanFinal,
+        bonusVidasFinal,
+        bonusTempoFinal
+    );
 
     document.getElementById(
         "trofeu-vitoria"
@@ -703,7 +863,11 @@ function encerrarPartida(vitoria = false) {
 
     menu.classList.toggle("vitoria", vitoria);
 
+    menu.classList.add("partida-encerrada");
+
     menu.hidden = false;
+
+    menu.querySelector(".painel-pausa").scrollTop = 0;
 }
 
 function pausarJogo() {
